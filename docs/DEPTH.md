@@ -24,5 +24,8 @@ AI/ML / 传统ML
 | TRAP-32 | 覆盖率与占比为常数 | 产生错误的业务记录或评分 | 中心化并设置最小方差尺度 | `src/coldroute/liability_model/engine.py` | `tests/test_liability_model.py::test_constant_coverage_and_concentration_keep_finite_scales` |
 | TRAP-44 | 分布外样本 | 产生错误的业务记录或评分 | 不给出校准概率 | `src/coldroute/liability_model/engine.py` | `tests/test_liability_model.py::test_extreme_outside_range_is_abstained` |
 | TRAP-43 | 留出集全负类 | 产生错误的业务记录或评分 | 保留空召回并对比 Brier | `src/coldroute/liability_model/engine.py` | `tests/test_liability_model.py::test_all_negative_recall_is_not_zero_or_falsely_perfect` |
+| TRAP-60 | 校准样本被当作留出集 | 产生错误的业务记录或评分 | 只用跨折且截点前结案的票验收 | `src/coldroute/liability_model/selection.py` | `tests/test_liability_model_selection.py::test_holdout_excludes_samples_decided_after_cutoff` |
+| TRAP-61 | 新版拒评降低覆盖 | 产生错误的业务记录或评分 | 覆盖退化即留用旧版 | `src/coldroute/liability_model/selection.py` | `tests/test_liability_model_selection.py::test_new_abstaining_where_old_scores_is_coverage_regression` |
+| TRAP-62 | 留出组无样本 | 产生错误的业务记录或评分 | 无可比样本即留用旧版 | `src/coldroute/liability_model/selection.py` | `tests/test_liability_model_selection.py::test_no_comparable_low_coverage_sample_keeps_old_version` |
 | TRAP-19 | 临期且待补证 | 产生错误的业务记录或评分 | 先防止申诉失效 | `src/coldroute/claim_triage/engine.py` | `tests/test_claim_triage.py::test_expiring_claim_precedes_missing_evidence_independent_of_order` |
 | TRAP-54 | 证据版本改变 | 产生错误的业务记录或评分 | 拒绝以旧指纹复用证据 | `src/coldroute/carrier_dossier/engine.py` | `tests/test_carrier_dossier.py::test_renumbering_policy_rekeys_evidence` |

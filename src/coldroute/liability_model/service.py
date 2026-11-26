@@ -2,6 +2,7 @@ from csv import DictReader
 from datetime import date
 from .contracts import ClosedClaim
 from .engine import error_statistics, fit, predict
+from .selection import decide, holdout
 
 
 def read(path):
@@ -27,16 +28,23 @@ def score(model, trips):
     }
 
 
-def evidence(model, estimates, history, split, cutoff):
+def assess(examples, split, cutoff):
+    return decide(fit(examples, split, cutoff), examples, split, cutoff)
+
+
+def evidence(decision, estimates, history, split, cutoff):
+    rows = holdout(history, split, cutoff)
     calibrated = [
-        (predict(model, row.vector).probability, row.upheld)
-        for row in history
-        if row.evidence_on >= split and row.decided_on <= cutoff
+        (predict(decision.model, row.vector).probability, row.upheld) for row in rows
     ]
     counts = error_statistics(calibrated)
     return {
         "title": "责任分类",
-        "summary": f"参考 {model.reference_count} 票，校准 {model.adjustment_count} 票",
+        "summary": (
+            f"参考 {decision.model.reference_count} 票，"
+            f"校准 {decision.challenger.adjustment_count} 票，"
+            f"选用{'新版' if decision.accepted else '旧版'}"
+        ),
         "records": [
             {
                 "运单": key,
@@ -47,5 +55,6 @@ def evidence(model, estimates, history, split, cutoff):
             }
             for key, p in estimates.items()
         ],
+        "版本验收": decision.record(),
         "留出统计": counts,
     }

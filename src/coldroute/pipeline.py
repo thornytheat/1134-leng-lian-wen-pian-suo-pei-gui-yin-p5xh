@@ -19,8 +19,8 @@ def run(capacity=None):
     tapes = logs.from_file(DATA / "transport_logger_readings.csv")
     trips = exposure.evaluate(scans, tapes)
     training = liability.read(DATA / "settled_claim_vectors.csv")
-    fit = liability.fit(training, FOLD, CUTOFF.date())
-    assessments = liability.score(fit, trips)
+    decision = liability.assess(training, FOLD, CUTOFF.date())
+    assessments = liability.score(decision.model, trips)
     filing = claims.read(DATA / "claim_desk_register.csv")
     board = claims.fill_slots(filing, assessments, trips, allowed)
     packages = dossier.compile_dossier(trips, "中转理赔组", "2026-11/custody-8C")
@@ -65,7 +65,7 @@ def run(capacity=None):
             custody.evidence(scans),
             logs.evidence(tapes),
             exposure.evidence(trips),
-            liability.evidence(fit, assessments, training, FOLD, CUTOFF.date()),
+            liability.evidence(decision, assessments, training, FOLD, CUTOFF.date()),
             claims.evidence(board),
             {
                 **dossier.evidence(packages, trips),
